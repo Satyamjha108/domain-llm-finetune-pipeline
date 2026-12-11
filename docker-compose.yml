@@ -1,0 +1,6 @@
+services:
+  finetune-eval:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - ./benchmarks:/app/benchmarks

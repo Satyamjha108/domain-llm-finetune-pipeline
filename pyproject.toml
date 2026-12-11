@@ -1,0 +1,13 @@
+[project]
+name = "domain-llm-finetune-pipeline"
+version = "0.1.0"
+description = "End-to-end LoRA fine-tuning, GGUF quantization, and evaluation pipeline."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
