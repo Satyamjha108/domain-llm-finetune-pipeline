@@ -71,3 +71,15 @@ Evaluated on the 10% held-out SQL & Pandas test split (`benchmarks/results.json`
 ---
 
 Crafted by **Satyam Kumar** ([@Satyamjha108](https://github.com/Satyamjha108)) · Released under the MIT License.
+
+---
+
+## Visual Architecture & Reproducible Benchmarks
+
+![Architecture Diagram](assets/architecture.svg)
+
+![Benchmark Output](assets/demo_output.svg)
+
+```bash
+python scripts/benchmark.py   # regenerates benchmarks/results.json
+```
