@@ -46,7 +46,7 @@ def validate_jsonl_file(
             except json.JSONDecodeError as exc:
                 raise ValueError(f"Invalid JSON at {file_path}:{line_no}: {exc.msg}") from exc
             if not isinstance(record, dict):
-                raise ValueError(f"Expected JSON object at {file_path}:{line_no}")
+                raise TypeError(f"Expected JSON object at {file_path}:{line_no}")
             missing = [key for key in required_keys if key not in record]
             if missing:
                 raise ValueError(f"Missing required keys {missing} at {file_path}:{line_no}")
