@@ -6,6 +6,8 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from src.logging_utils import log_event, validate_jsonl_file
+
 
 @dataclass(frozen=True)
 class LoraTrainingConfig:
@@ -20,6 +22,20 @@ class LoraTrainingConfig:
     gradient_accumulation_steps: int = 4
     gradient_checkpointing: bool = True
     max_seq_length: int = 512
+
+    def validate(self) -> None:
+        if not self.base_model.strip():
+            raise ValueError("base_model must be non-empty.")
+        if self.lora_r <= 0 or self.lora_alpha <= 0:
+            raise ValueError("lora_r and lora_alpha must be positive integers.")
+        if not (0.0 <= self.lora_dropout < 1.0):
+            raise ValueError("lora_dropout must be in [0.0, 1.0).")
+        if self.learning_rate <= 0.0:
+            raise ValueError("learning_rate must be positive.")
+        if self.num_epochs <= 0 or self.per_device_batch_size <= 0:
+            raise ValueError("num_epochs and per_device_batch_size must be positive.")
+        if self.max_seq_length <= 0:
+            raise ValueError("max_seq_length must be positive.")
 
 
 def detect_device() -> str:
@@ -44,12 +60,19 @@ def run_lora_training(
 ) -> dict[str, object]:
     """Configure PEFT LoRA & MLflow tracking; executes full trainer when dry_run=False."""
     cfg = config or LoraTrainingConfig()
+    cfg.validate()
     device = detect_device()
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
-    with Path(train_jsonl).open("r", encoding="utf-8") as fh:
-        train_count = sum(1 for _ in fh)
+    train_count = validate_jsonl_file(train_jsonl)
+    log_event(
+        "lora_training_validated" if dry_run else "lora_training_started",
+        device=device,
+        train_samples=train_count,
+        base_model=cfg.base_model,
+        dry_run=dry_run,
+    )
     summary: dict[str, object] = {
         "status": "dry_run_validated" if dry_run else "trained",
         "device": device,
